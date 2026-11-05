@@ -14,6 +14,8 @@
 
 using Android.Util;
 using Android.Views;
+using AndroidX.Lifecycle;
+using Java.Lang;
 using MatrixScanBubblesSample.Scan.Bubbles;
 using MatrixScanBubblesSample.Scan.Bubbles.Data;
 using Scandit.DataCapture.Barcode.Batch.Data;
@@ -52,7 +54,7 @@ namespace MatrixScanBubblesSample.Scan
         public override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
-            this.viewModel = new ScanViewModel();
+            this.viewModel = (ScanViewModel)new ViewModelProvider(this).Get(Class.FromType(typeof(ScanViewModel)));
             this.bubbleSizeManager = new BubbleSizeManager(this.RequireContext());
             this.bubbles = new SparseArray<Bubble>();
         }

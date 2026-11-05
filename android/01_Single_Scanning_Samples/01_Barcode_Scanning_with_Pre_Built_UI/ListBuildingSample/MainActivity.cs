@@ -12,8 +12,11 @@
  * limitations under the License.
  */
 
+// AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills
+
 using Android.Content.PM;
 using Android.Graphics;
+using AndroidX.Lifecycle;
 using AndroidX.RecyclerView.Widget;
 using ListBuildingSample.Extensions;
 using ListBuildingSample.Models;
@@ -44,13 +47,19 @@ namespace ListBuildingSample
         private SparkScan sparkScan = null!;
         private SparkScanView sparkScanView = null!;
 
-        private readonly ResultListAdapter resultListAdapter = new();
+        private ResultListAdapter resultListAdapter = null!;
         private TextView resultCountTextView = null!;
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
             this.SetContentView(Resource.Layout.activity_main);
+
+            // The scanned items are held by a view model, so that they survive the activity
+            // recreation caused by a configuration change such as a device rotation.
+            ScannedItemsViewModel viewModel = (ScannedItemsViewModel)new ViewModelProvider(this)
+                .Get(Java.Lang.Class.FromType(typeof(ScannedItemsViewModel)));
+            this.resultListAdapter = new ResultListAdapter(viewModel.Items);
 
             // Initialize spark scan and start the barcode recognition.
             this.Initialize();
@@ -68,7 +77,10 @@ namespace ListBuildingSample
             recyclerView?.SetAdapter(this.resultListAdapter);
 
             this.resultCountTextView = this.FindViewById<TextView>(Resource.Id.item_count)!;
-            this.SetItemCount(0);
+
+            // Items retained across a configuration change are already in the list, so seed the
+            // counter from the adapter instead of assuming an empty list.
+            this.SetItemCount(this.resultListAdapter.ItemCount);
 
             // Set up the button that clears the result list
             Button? clearButton = this.FindViewById<Button>(Resource.Id.clear_list);
@@ -90,6 +102,8 @@ namespace ListBuildingSample
         {
             base.OnPause();
             this.sparkScanView.OnPause();
+
+            DataCaptureManager.Instance.BarcodeScanned -= this.BarcodeScanned;
         }
 
         protected override void OnResume()
@@ -99,6 +113,14 @@ namespace ListBuildingSample
 
             // Check for camera permission and request it, if it hasn't yet been granted.
             this.RequestCameraPermission();
+
+            DataCaptureManager.Instance.BarcodeScanned += this.BarcodeScanned;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            this.sparkScanView.Dispose();
         }
 
         protected override void OnCameraPermissionGranted()
@@ -121,41 +143,10 @@ namespace ListBuildingSample
 
         private void Initialize()
         {
-            this.dataCaptureContext = DataCaptureContext.ForLicenseKey(SCANDIT_LICENSE_KEY);
-
-            // The spark scan process is configured through SparkScan settings
-            // which are then applied to the spark scan instance that manages the spark scan.
-            SparkScanSettings settings = new SparkScanSettings();
-
-            // The settings instance initially has all types of barcodes (symbologies) disabled.
-            // For the purpose of this sample we enable a very generous set of symbologies.
-            // In your own app ensure that you only enable the symbologies that your app requires
-            // as every additional enabled symbology has an impact on processing times.
-            HashSet<Symbology> symbologies = new()
-            {
-                Symbology.Ean13Upca,
-                Symbology.Ean8,
-                Symbology.Upce,
-                Symbology.Code39,
-                Symbology.Code128,
-                Symbology.InterleavedTwoOfFive
-            };
-            settings.EnableSymbologies(symbologies);
-
-            // Some linear/1d barcode symbologies allow you to encode variable-length data.
-            // By default, the Scandit Data Capture SDK only scans barcodes in a certain length range.
-            // If your application requires scanning of one of these symbologies, and the length is
-            // falling outside the default range, you may need to adjust the "active symbol counts"
-            // for this symbology. This is shown in the following few lines of code for one of the
-            // variable-length symbologies.
-            settings.GetSymbologySettings(Symbology.Code39).ActiveSymbolCounts =
-                new short[] { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 };
-
-            // Create new spark scan mode with the settings from above.
-            this.sparkScan = new SparkScan(settings);
-
-            // Subsribe to BarcodeScanned event to get informed whenever a new barcode got recognized.
-            this.sparkScan.BarcodeScanned += this.BarcodeScanned;
+            // The DataCaptureContext and SparkScan are owned by the process-wide singleton, so
+            // they are created once and survive activity recreation (e.g. on device rotation).
+            this.dataCaptureContext = DataCaptureManager.Instance.DataCaptureContext;
+            this.sparkScan = DataCaptureManager.Instance.SparkScan;
 
             // The SparkScanCoordinatorLayout container will make sure that the main layout of the view
             // will not break when the SparkScanView will be attached.

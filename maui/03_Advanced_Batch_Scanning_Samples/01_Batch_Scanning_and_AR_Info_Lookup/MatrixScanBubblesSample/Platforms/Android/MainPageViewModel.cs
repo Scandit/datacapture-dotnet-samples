@@ -24,8 +24,15 @@ namespace MatrixScanBubblesSample.ViewModels
     {
         #region IBarcodeBatchAdvancedOverlay
 
-        public Android.Views.View ViewForTrackedBarcode(BarcodeBatchAdvancedOverlay overlay, TrackedBarcode trackedBarcode)
+        public Android.Views.View? ViewForTrackedBarcode(BarcodeBatchAdvancedOverlay overlay, TrackedBarcode trackedBarcode)
         {
+            // MainPage supplies the context before it attaches this listener to the overlay, so this
+            // should never happen. Skip the bubble rather than throw if that ordering ever changes.
+            if (this.MauiContext is null)
+            {
+                return null;
+            }
+
             var identifier = trackedBarcode.Identifier;
 
             if (!this.overlays.TryGetValue(identifier, out var stockOverlay))
@@ -37,7 +44,16 @@ namespace MatrixScanBubblesSample.ViewModels
 
             stockOverlay.IsVisible = !this.ShouldHideOverlay?.Invoke(trackedBarcode) ?? true;
 
-            return stockOverlay.ToPlatform(new MauiContext(MainApplication.Current.Services, MainApplication.Context));
+            // Always pass the same MauiContext instance. Passing a new one rebuilds the handler and
+            // removes the tap gesture recognizer from the bubble already on screen - see
+            // MainPageViewModel.MauiContext.
+            var nativeView = stockOverlay.ToPlatform(this.MauiContext);
+
+            // The bubble is not part of the MAUI visual tree, so MAUI never measures or arranges it.
+            ((IView)stockOverlay).Measure(BubbleWidth, BubbleHeight);
+            ((IView)stockOverlay).Arrange(new Rect(0, 0, BubbleWidth, BubbleHeight));
+
+            return nativeView;
         }
         #endregion
     }

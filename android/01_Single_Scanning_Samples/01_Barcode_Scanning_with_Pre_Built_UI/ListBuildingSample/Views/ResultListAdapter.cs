@@ -20,7 +20,16 @@ namespace ListBuildingSample.Views
 {
     public class ResultListAdapter : RecyclerView.Adapter
     {
-        private readonly List<ListItem> items = new();
+        private readonly IList<ListItem> items;
+
+        /// <summary>
+        /// Presents an externally owned list of items, so that the items outlive this adapter
+        /// and the activity holding it (see ScannedItemsViewModel).
+        /// </summary>
+        public ResultListAdapter(IList<ListItem> items)
+        {
+            this.items = items;
+        }
 
         public override int ItemCount => this.items.Count;
 

@@ -54,6 +54,16 @@ namespace MatrixScanBubblesSample.Views
                 BarcodeBatchBasicOverlayStyle.Dot);
             this.advancedOverlay = BarcodeBatchAdvancedOverlay.Create(
                 this.viewModel.BarcodeBatch);
+
+            // Hand the application's MauiContext to the view model before it starts producing bubble
+            // views. It has to be this one, shared instance - see MainPageViewModel.MauiContext.
+            // HandlerChanged also fires when the handler is torn down, so never overwrite a context
+            // we already have with null.
+            if (this.dataCaptureView.Handler?.MauiContext is { } mauiContext)
+            {
+                this.viewModel.MauiContext = mauiContext;
+            }
+
             this.advancedOverlay.Listener = this.viewModel;
             this.dataCaptureView.AddOverlay(this.basicOverlay);
             this.dataCaptureView.AddOverlay(this.advancedOverlay);

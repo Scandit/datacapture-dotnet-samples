@@ -63,7 +63,7 @@ internal class LabelCaptureService : ILabelCaptureService
         // Customize the validation flow by changing labels.
         var settings = LabelCaptureValidationFlowSettings.Create();
 
-        var overlay = LabelCaptureValidationFlowOverlay.Create(this.labelCapture, null);
+        var overlay = LabelCaptureValidationFlowOverlay.Create(this.labelCapture);
         overlay.Listener = new LabelCaptureValidationFlowListener(onLabelScanned);
         overlay.ApplySettings(settings);
 

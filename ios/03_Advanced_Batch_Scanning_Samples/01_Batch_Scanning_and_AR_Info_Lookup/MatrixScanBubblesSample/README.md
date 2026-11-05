@@ -13,6 +13,10 @@ Consider also using our **pre-built components** that contain user-tested and op
 - Search & Find (BarcodeFind API)
   - **Seach & Find Sample** ([iOS](https://github.com/Scandit/datacapture-ios-samples/tree/master/SearchAndFindSample), [Android](https://github.com/Scandit/datacapture-android-samples/tree/master/SearchAndFindSample))
 
+## AI Coding Skills
+
+Scandit's AI coding skills teach your coding agent (Claude Code, Cursor, Codex, GitHub Copilot and others) how to pick the right Scandit product and integrate the Data Capture SDK. See [github.com/Scandit/skills](https://github.com/Scandit/skills) for install instructions.
+
 ## Installation
 
 - Clone this repo locally.
@@ -23,13 +27,6 @@ Consider also using our **pre-built components** that contain user-tested and op
 ## What is MatrixScan?
 
 MatrixScan is Scandit's multi-code scanning capability that enables you to scan multiple barcodes simultaneously in a single camera frame. The fully customizable Barcode Batch API gives you complete control over the scanning experience and AR overlays.
-
-## AI Coding Skills
-
-Use the matching Scandit skill to get AI-assisted help for this sample. Install the Scandit skills collection once, then invoke the matrixscan-batch-net-ios skill.
-
-[![Install via skills.sh](https://img.shields.io/badge/skills.sh-install-green)](https://skills.sh/scandit/skills)
-[![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-blue?style=flat-square&logo=cursor)](https://cursor.com/marketplace/scandit)
 
 ## Documentation
 

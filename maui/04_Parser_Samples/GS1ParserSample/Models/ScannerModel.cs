@@ -12,6 +12,8 @@
  * limitations under the License.
  */
 
+// AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills
+
 using Scandit.DataCapture.Barcode.Capture;
 using Scandit.DataCapture.Barcode.Data;
 using Scandit.DataCapture.Core.Capture;

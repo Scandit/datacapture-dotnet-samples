@@ -12,10 +12,13 @@
  * limitations under the License.
  */
 
+// AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills
+
 using Scandit.DataCapture.Core.Capture;
 using Scandit.DataCapture.Core.Source;
 using Scandit.DataCapture.ID.Capture;
 using Scandit.DataCapture.ID.Data;
+using Scandit.DataCapture.ID.UI.Overlay;
 
 namespace IdCaptureSimpleSample
 {
@@ -31,6 +34,10 @@ namespace IdCaptureSimpleSample
         public Camera Camera { get; private set; }
         public IdCapture IdCapture { get; private set; }
 
+        // The overlay is created once and outlives the activity, so the scanning flow is not
+        // reset when the activity is recreated on a configuration change (e.g. rotation).
+        public IdCaptureOverlay Overlay { get; private set; }
+
         public static DataCaptureManager Instance
         {
             get { return instance.Value; }
@@ -43,6 +50,7 @@ namespace IdCaptureSimpleSample
 
             this.InitCamera();
             this.InitIdCapture();
+            this.InitOverlay();
         }
 
         private void InitCamera()
@@ -79,6 +87,14 @@ namespace IdCaptureSimpleSample
             };
 
             this.IdCapture = IdCapture.Create(this.DataCaptureContext, settings);
+        }
+
+        private void InitOverlay()
+        {
+            // Create the overlay without a view: the activity attaches it to its own
+            // DataCaptureView when it resumes, and detaches it when it pauses.
+            this.Overlay = IdCaptureOverlay.Create(this.IdCapture);
+            this.Overlay.IdLayoutStyle = IdLayoutStyle.Square;
         }
     }
 }

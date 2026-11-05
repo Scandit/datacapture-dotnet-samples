@@ -49,8 +49,9 @@ namespace IdCaptureSimpleSample
             this.view = DataCaptureView.Create(DataCaptureManager.Instance.DataCaptureContext);
             container.AddView(view, new Android.Widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 
-            this.overlay = IdCaptureOverlay.Create(DataCaptureManager.Instance.IdCapture, this.view);
-            this.overlay.IdLayoutStyle = IdLayoutStyle.Square;
+            // Reuse the long-lived overlay instead of creating a new one: a new overlay would
+            // restart the scanning flow whenever this activity is recreated on rotation.
+            this.overlay = DataCaptureManager.Instance.Overlay;
         }
 
         public override bool OnOptionsItemSelected(IMenuItem item)
@@ -113,6 +114,9 @@ namespace IdCaptureSimpleSample
             // Start listening on IdCapture events.
             DataCaptureManager.Instance.IdCapture.AddListener(this);
 
+            // Attach the overlay to this activity's view.
+            this.view.AddOverlay(this.overlay);
+
             // Switch the camera on. The camera frames will be sent to TextCapture for processing.
             // Additionally the preview will appear on the screen. The camera is started asynchronously,
             // and you may notice a small delay before the preview appears.
@@ -126,6 +130,9 @@ namespace IdCaptureSimpleSample
             // Switch the camera off to stop streaming frames. The camera is stopped asynchronously.
             DataCaptureManager.Instance.Camera.SwitchToDesiredStateAsync(FrameSourceState.Off);
             DataCaptureManager.Instance.IdCapture.RemoveListener(this);
+
+            // Detach the overlay so it can be attached to the next activity's view.
+            this.view.RemoveOverlay(this.overlay);
         }
 
         private void ShowAlert(int titleRes, string message)

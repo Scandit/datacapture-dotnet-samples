@@ -54,15 +54,29 @@ public class FindBarcodePageViewModel : BaseViewModel
         this.IsActive = true;
     }
 
+    /// <remarks>
+    /// iOS only: the iOS BarcodeFindView exposes no lifecycle methods, so the mode is driven
+    /// directly here. On Android the searching state is owned by the view and FindBarcodePage
+    /// routes the application lifecycle through BarcodeFindView.OnPause/OnResume instead -
+    /// starting the mode here would resume the camera even when the user had paused it.
+    /// </remarks>
     public override Task ResumeAsync()
     {
+#if __IOS__
         this.BarcodeFind.Start();
+#endif
         return Task.CompletedTask;
     }
 
+    /// <remarks>
+    /// iOS only, for the same reason as <see cref="ResumeAsync"/>: on Android FindBarcodePage
+    /// pauses the view instead, which keeps the state the user had set.
+    /// </remarks>
     public override Task SleepAsync()
     {
+#if __IOS__
         this.BarcodeFind.Pause();
+#endif
         return Task.CompletedTask;
     }
 }

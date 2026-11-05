@@ -22,6 +22,7 @@ using Scandit.DataCapture.Core.Data;
 using Scandit.DataCapture.Core.Source;
 using Scandit.DataCapture.ID.Capture;
 using Scandit.DataCapture.ID.Data;
+using Scandit.DataCapture.ID.UI.Overlay;
 
 namespace IdCaptureExtendedSample.Scan
 {
@@ -33,6 +34,8 @@ namespace IdCaptureExtendedSample.Scan
         public DataCaptureContext DataCaptureContext => this.dataCaptureManager.DataCaptureContext;
         public IdCapture IdCapture => this.dataCaptureManager.IdCapture;
         public Camera Camera => this.dataCaptureManager.Camera;
+        public IdCaptureOverlay Overlay => this.dataCaptureManager.Overlay;
+        public Mode Mode => this.dataCaptureManager.Mode;
 
         public ScanViewModel()
         {

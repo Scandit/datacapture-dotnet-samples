@@ -4,6 +4,10 @@ This sample demonstrates the pre-built MatrixScan Count component (BarcodeCount 
 
 The MatrixScan Count UI incorporates our best practices for usability and has been rigorously tested with target users in real-world scenarios.
 
+## AI Coding Skills
+
+Scandit's AI coding skills teach your coding agent (Claude Code, Cursor, Codex, GitHub Copilot and others) how to pick the right Scandit product and integrate the Data Capture SDK. See [github.com/Scandit/skills](https://github.com/Scandit/skills) for install instructions.
+
 ## Installation
 
 - Clone this repo locally.
@@ -18,13 +22,6 @@ MatrixScan Count is an out-of-the-box scan and count solution for counting and r
 ![MSCount%20-%20iOS.png](https://github.com/Scandit/.github/blob/main/images/MSCount%20-%20iOS.png)
 
 Get started with MatrixScan Count on [iOS](https://docs.scandit.com/data-capture-sdk/ios/get-started-matrixscan.html), [Android](https://docs.scandit.com/data-capture-sdk/android/get-started-matrixscan.html).
-
-## AI Coding Skills
-
-Use the matching Scandit skill to get AI-assisted help for this sample. Install the Scandit skills collection once, then invoke the matrixscan-count-net-ios skill.
-
-[![Install via skills.sh](https://img.shields.io/badge/skills.sh-install-green)](https://skills.sh/scandit/skills)
-[![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-blue?style=flat-square&logo=cursor)](https://cursor.com/marketplace/scandit)
 
 ## Documentation
 

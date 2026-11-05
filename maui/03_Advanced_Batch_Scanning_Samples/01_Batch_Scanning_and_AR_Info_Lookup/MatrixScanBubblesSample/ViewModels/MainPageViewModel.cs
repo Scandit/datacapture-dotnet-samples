@@ -27,6 +27,12 @@ namespace MatrixScanBubblesSample.ViewModels
 {
     public partial class MainPageViewModel : BaseViewModel, IBarcodeBatchListener, IBarcodeBatchAdvancedOverlayListener
     {
+        // The bubble is hosted in the native overlay's view hierarchy, outside the MAUI visual tree,
+        // so MAUI never runs a layout pass on it. We therefore have to size it ourselves. Keep these
+        // in sync with WidthRequest/HeightRequest in Views/StockOverlay.xaml.
+        internal const double BubbleWidth = 250;
+        internal const double BubbleHeight = 60;
+
         private readonly Dictionary<int, View> overlays = [];
         private readonly int shelfCount = 4;
         private readonly int backRoom = 8;
@@ -36,6 +42,18 @@ namespace MatrixScanBubblesSample.ViewModels
         public DataCaptureContext DataCaptureContext { get; private set; } = DataCaptureManager.Instance.DataCaptureContext;
         public BarcodeBatch BarcodeBatch { get; private set; } = DataCaptureManager.Instance.BarcodeBatch;
         public Func<TrackedBarcode, bool>? ShouldHideOverlay;
+
+        /// <summary>
+        /// The application's MauiContext, supplied by MainPage once the DataCaptureView handler exists.
+        /// </summary>
+        /// <remarks>
+        /// This must be a single, stable instance. ToPlatform() compares the passed context against
+        /// the view's existing handler by reference and rebuilds the handler - and with it the
+        /// platform view and its gesture recognizers - whenever they differ. Handing it a freshly
+        /// constructed MauiContext on every call therefore strips the tap recognizer off the bubble
+        /// that is already on screen, so the bubble renders but no longer responds to taps.
+        /// </remarks>
+        public IMauiContext? MauiContext { get; set; }
 
         public MainPageViewModel()
         {

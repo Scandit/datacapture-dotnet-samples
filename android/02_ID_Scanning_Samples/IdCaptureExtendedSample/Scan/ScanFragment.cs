@@ -16,14 +16,12 @@ using Android.Views;
 using Google.Android.Material.BottomNavigation;
 using Scandit.DataCapture.Core.UI;
 using Scandit.DataCapture.ID.Data;
-using Scandit.DataCapture.ID.UI;
 using Scandit.DataCapture.ID.UI.Overlay;
 
 namespace IdCaptureExtendedSample.Scan
 {
     public class ScanFragment : CameraPermissionFragment, BottomNavigationView.IOnNavigationItemSelectedListener, IScanViewModelListener
     {
-        private Mode mode = Mode.Barcode;
         private ScanViewModel viewModel;
         private BottomNavigationView modeNavigation;
         private DataCaptureView dataCaptureView;
@@ -72,6 +70,10 @@ namespace IdCaptureExtendedSample.Scan
         public override void OnPause()
         {
             base.OnPause();
+
+            // Detach - but do not dispose - the retained overlay, so it can be attached to
+            // the next DataCaptureView with its guidance state intact.
+            this.dataCaptureView?.RemoveOverlay(this.idCaptureOverlay);
 
             this.PauseFrameSource();
         }
@@ -124,6 +126,8 @@ namespace IdCaptureExtendedSample.Scan
 
         protected override void OnCameraPermissionGranted()
         {
+            this.dataCaptureView?.AddOverlay(this.idCaptureOverlay);
+
             this.ResumeFrameSource();
         }
 
@@ -140,7 +144,27 @@ namespace IdCaptureExtendedSample.Scan
         private void InitViews(View root)
         {
             this.modeNavigation = root.FindViewById<BottomNavigationView>(Resource.Id.bottom_bar);
-            this.Select(this.mode);
+
+            // Restore the mode that was selected before the fragment was recreated. The
+            // navigation listener is only attached later, in OnViewCreated, so setting the
+            // selected item here does not re-enter OnNavigationItemSelected.
+            Mode restoredMode = this.viewModel.Mode;
+            this.modeNavigation.SelectedItemId = MenuItemIdFor(restoredMode);
+
+            this.Select(restoredMode);
+        }
+
+        // Inverse of the mapping in OnNavigationItemSelected: keep the two in sync when
+        // adding a mode.
+        private static int MenuItemIdFor(Mode mode)
+        {
+            return mode switch
+            {
+                Mode.Barcode => Resource.Id.barcode,
+                Mode.MRZ => Resource.Id.mrz,
+                Mode.VIZ => Resource.Id.viz,
+                _ => Resource.Id.barcode,
+            };
         }
 
         private void ResumeFrameSource()
@@ -167,16 +191,11 @@ namespace IdCaptureExtendedSample.Scan
 
         private void Select(Mode mode)
         {
-            this.mode = mode;
-
-            if (this.idCaptureOverlay != null)
-            {
-                this.dataCaptureView?.RemoveOverlay(this.idCaptureOverlay);
-            }
-
+            // Reconfigures the shared IdCapture for the selected mode. The overlay is not
+            // rebuilt here: it is owned by DataCaptureManager and carries no mode-specific
+            // configuration, so the same instance serves every mode.
             this.viewModel.OnModeSelected(mode);
-            this.idCaptureOverlay = IdCaptureOverlay.Create(this.viewModel.IdCapture, this.dataCaptureView);
-            this.idCaptureOverlay.IdLayoutStyle = IdLayoutStyle.Rounded;
+            this.idCaptureOverlay = this.viewModel.Overlay;
         }
     }
 }
