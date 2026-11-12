@@ -45,10 +45,10 @@
 
   <ItemGroup>
     <!-- AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills -->
-    <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.0" />
-    <PackageReference Include="Scandit.DataCapture.Core.Maui" Version="8.7.0" />
-    <PackageReference Include="Scandit.DataCapture.IdCapture" Version="8.7.0" />
-    <PackageReference Include="Scandit.DataCapture.IdCapture.AamvaBarcodeVerification" Version="8.7.0" />
+    <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.1" />
+    <PackageReference Include="Scandit.DataCapture.Core.Maui" Version="8.7.1" />
+    <PackageReference Include="Scandit.DataCapture.IdCapture" Version="8.7.1" />
+    <PackageReference Include="Scandit.DataCapture.IdCapture.AamvaBarcodeVerification" Version="8.7.1" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
