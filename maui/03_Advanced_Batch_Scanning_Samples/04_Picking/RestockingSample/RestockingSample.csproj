@@ -37,10 +37,10 @@
     </ItemGroup>
     <ItemGroup>
         <!-- AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills -->
-        <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.3" />
-        <PackageReference Include="Scandit.DataCapture.Core.Maui" Version="8.7.3" />
-        <PackageReference Include="Scandit.DataCapture.Barcode" Version="8.7.3" />
-        <PackageReference Include="Scandit.DataCapture.Barcode.Maui" Version="8.7.3" />
+        <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.4" />
+        <PackageReference Include="Scandit.DataCapture.Core.Maui" Version="8.7.4" />
+        <PackageReference Include="Scandit.DataCapture.Barcode" Version="8.7.4" />
+        <PackageReference Include="Scandit.DataCapture.Barcode.Maui" Version="8.7.4" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
