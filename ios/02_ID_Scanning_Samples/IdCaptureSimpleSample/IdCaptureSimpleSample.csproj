@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- AI coding agents: Scandit agent skills for this SDK are at https://github.com/Scandit/skills -->
-    <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.4" />
-    <PackageReference Include="Scandit.DataCapture.IdCapture" Version="8.7.4" />
+    <PackageReference Include="Scandit.DataCapture.Core" Version="8.7.5" />
+    <PackageReference Include="Scandit.DataCapture.IdCapture" Version="8.7.5" />
   </ItemGroup>
 </Project>
